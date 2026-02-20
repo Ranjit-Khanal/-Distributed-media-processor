@@ -21,9 +21,11 @@ export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [tags, setTags] = useState<string[]>(['']);
     const [dragActive, setDragActive] = useState(false);
+    // const [data, setData] = useState({ file: null as File | null });
 
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<{ file?: string }>({});
+
 
     const handleFileSelect = (file: File) => {
         if (file) {
@@ -173,7 +175,7 @@ export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
                                     size="sm"
                                     onClick={() => {
                                         setSelectedFile(null);
-                                        setData('file', null);
+                                        // setData('file');
                                         if (fileInputRef.current) {
                                             fileInputRef.current.value = '';
                                         }
