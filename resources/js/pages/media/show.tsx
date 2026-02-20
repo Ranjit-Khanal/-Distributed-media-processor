@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
+import axios from 'axios';
 import { ArrowLeft, Download, Trash2 } from 'lucide-react';
 
 interface MediaFile {
@@ -76,15 +77,30 @@ export default function MediaShow({ mediaFile, mediaStatus }: Props) {
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
-    const handleDelete = () => {
-        if (confirm('Are you sure you want to delete this media file?')) {
-            router.delete(`/api/media/${mediaFile.id}`, {
-                onSuccess: () => {
-                    router.visit('/media');
-                },
+    // const handleDelete = () => {
+    //     if (confirm('Are you sure you want to delete this media file?')) {
+    //         router.delete(`/api/media/${mediaFile.id}`, {
+    //             onSuccess: () => {
+    //                 router.visit('/media');
+    //             },
+    //         });
+    //     }
+    // };
+
+    const handleDelete = async () => {
+    if (confirm('Are you sure you want to delete this media file?')) {
+        try {
+            await axios.delete(`/api/media/${mediaFile.id}`, {
+                headers: { 'Accept': 'application/json', 'X-Inertia': null },
             });
+            window.location.href = '/media';
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                console.error(error.response?.data?.message ?? 'Delete failed');
+            }
         }
-    };
+    }
+};
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { router } from '@inertiajs/react';
+import axios from 'axios';
 import { Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -72,37 +72,82 @@ export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    // const handleSubmit = (e: React.FormEvent) => {
+    //     e.preventDefault();
 
-        if (!selectedFile) {
-            setErrors({ file: 'Please select a file to upload' });
-            return;
+    //     if (!selectedFile) {
+    //         setErrors({ file: 'Please select a file to upload' });
+    //         return;
+    //     }
+
+    //     const formData = new FormData();
+    //     formData.append('file', selectedFile);
+    //     tags.filter((tag) => tag.trim()).forEach((tag) => {
+    //         formData.append('tags[]', tag.trim());
+    //     });
+
+    //     setProcessing(true);
+    //     router.post('/api/media/upload', formData, {
+    //         forceFormData: true,
+    //         onSuccess: () => {
+    //             setSelectedFile(null);
+    //             setTags(['']);
+    //             setErrors({});
+    //             setProcessing(false);
+    //             onUploadSuccess?.();
+    //         },
+    //         onError: (errors) => {
+    //             setErrors(errors as { file?: string });
+    //             setProcessing(false);
+    //         },
+    //     });
+    // };
+
+
+    const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!selectedFile) {
+        setErrors({ file: 'Please select a file to upload' });
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    tags.filter((tag) => tag.trim()).forEach((tag) => {
+        formData.append('tags[]', tag.trim());
+    });
+
+    setProcessing(true);
+
+    try {
+        await axios.post('/api/media/upload', formData, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Inertia': null,
+            },
+        });
+
+        setSelectedFile(null);
+        setTags(['']);
+        setErrors({});
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        onUploadSuccess?.();
+    } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+        if (error.response?.status === 422) {
+            setErrors(error.response.data.errors ?? { file: error.response.data.message });
+        } else {
+            setErrors({ file: 'Upload failed, please try again' });
         }
-
-        const formData = new FormData();
-        formData.append('file', selectedFile);
-        tags.filter((tag) => tag.trim()).forEach((tag) => {
-            formData.append('tags[]', tag.trim());
-        });
-
-        setProcessing(true);
-        router.post('/api/media/upload', formData, {
-            forceFormData: true,
-            onSuccess: () => {
-                setSelectedFile(null);
-                setTags(['']);
-                setErrors({});
-                setProcessing(false);
-                onUploadSuccess?.();
-            },
-            onError: (errors) => {
-                setErrors(errors as { file?: string });
-                setProcessing(false);
-            },
-        });
-    };
-
+    } else {
+        setErrors({ file: 'Upload failed, please try again' });
+    }
+} finally {
+        setProcessing(false);
+    }
+};
+    
     const addTag = () => {
         setTags([...tags, '']);
     };

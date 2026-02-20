@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { router } from '@inertiajs/react';
+import axios from 'axios';
 import { Eye, Image as ImageIcon, Trash2, Video, X } from 'lucide-react';
 import { useState } from 'react';
 
@@ -70,10 +71,7 @@ export function MediaGallery({ mediaFiles, onDelete }: MediaGalleryProps) {
 
     const handleDelete = (id: number) => {
         if (confirm('Are you sure you want to delete this media file?')) {
-            router.delete(`/api/media/${id}`, {
-                onSuccess: () => {
-                    onDelete?.(id);
-                },
+            axios.delete(`/api/media/${id}`, {
             });
         }
     };
