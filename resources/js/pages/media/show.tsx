@@ -93,7 +93,7 @@ export default function MediaShow({ mediaFile, mediaStatus }: Props) {
             await axios.delete(`/api/media/${mediaFile.id}`, {
                 headers: { 'Accept': 'application/json', 'X-Inertia': null },
             });
-            window.location.href = '/media';
+             router.visit('/media');
         } catch (error: unknown) {
             if (axios.isAxiosError(error)) {
                 console.error(error.response?.data?.message ?? 'Delete failed');

@@ -69,10 +69,15 @@ export function MediaGallery({ mediaFiles, onDelete }: MediaGalleryProps) {
         }
     };
 
-    const handleDelete = (id: number) => {
+    const handleDelete = async (id: number) => {
         if (confirm('Are you sure you want to delete this media file?')) {
-            axios.delete(`/api/media/${id}`, {
-            });
+            try {
+                await axios.delete(`/api/media/${id}`, {
+                });
+                onDelete?.(id);
+            } catch (error) {
+                console.error('Failed to delete media file:', error);
+            }
         }
     };
 
